@@ -3,25 +3,90 @@ import AVFoundation
 
 /// Live QR scanner: AVCaptureMetadataOutput, feeds decoded UR payloads into
 /// XonSession. Fountain fragments accumulate in `session.urParts` until the
-/// stream completes.
+/// stream completes. Includes a viewfinder reticle, fountain progress
+/// indicator, torch toggle, and completion haptics.
 struct ScannerView: View {
     @EnvironmentObject var session: XonSession
     @Environment(\.dismiss) private var dismiss
 
+    @State private var torchOn = false
+    @State private var completionHaptic = UINotificationFeedbackGenerator()
+
     var body: some View {
         NavigationStack {
-            ScannerRepresentable { payload in
-                handle(payload: payload)
+            ZStack {
+                ScannerRepresentable { payload in
+                    handle(payload: payload)
+                }
+                .ignoresSafeArea()
+
+                // Viewfinder reticle + fountain progress ring.
+                VStack {
+                    Spacer()
+                    ZStack {
+                        // Dim outside the reticle.
+                        Rectangle()
+                            .fill(.black.opacity(0.45))
+                            .mask(
+                                Rectangle()
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 20)
+                                            .frame(width: 260, height: 260)
+                                            .blendMode(.destinationOut)
+                                    )
+                            )
+                        // Corner brackets.
+                        ReticleView()
+                            .frame(width: 260, height: 260)
+                        // Fountain progress arc around the reticle.
+                        if session.urParts.count > 1 {
+                            FountainProgressView(captured: session.urParts.count)
+                                .frame(width: 300, height: 300)
+                        }
+                    }
+                    .frame(height: 320)
+
+                    VStack(spacing: 8) {
+                        if session.urParts.count > 1 {
+                            Text("Frames captured: \(session.urParts.count)")
+                                .font(.caption.monospaced())
+                                .foregroundStyle(XonTheme.emerald)
+                        } else {
+                            Text("Point at a ur: QR from your watch wallet")
+                                .font(.caption)
+                                .foregroundStyle(.white.opacity(0.8))
+                        }
+                    }
+                    .padding(.bottom, 40)
+                }
             }
-            .ignoresSafeArea()
             .navigationTitle("Scan Transaction")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        toggleTorch()
+                    } label: {
+                        Image(systemName: torchOn ? "flashlight.on.fill" : "flashlight.off.fill")
+                            .foregroundStyle(torchOn ? XonTheme.amber : .white)
+                    }
+                }
             }
         }
+    }
+
+    private func toggleTorch() {
+        guard let device = AVCaptureDevice.default(for: .video),
+              device.hasTorch else { return }
+        do {
+            try device.lockForConfiguration()
+            device.torchMode = torchOn ? .off : .on
+            torchOn.toggle()
+            device.unlockForConfiguration()
+        } catch {}
     }
 
     private func handle(payload: String) {
@@ -32,6 +97,7 @@ struct ScannerView: View {
             session.urParts = []
             if let data = s.data(using: .utf8) {
                 session.handleScannedPayload(data, urType: "bytes")
+                completionHaptic.notificationOccurred(.success)
                 dismiss()
             }
             return
@@ -43,11 +109,56 @@ struct ScannerView: View {
                 let decoded = try await XonBridge.urDecode(parts: parts)
                 session.urParts = []
                 session.handleScannedPayload(decoded.payload, urType: decoded.urType)
+                completionHaptic.notificationOccurred(.success)
                 dismiss()
             } catch {
                 // Incomplete fountain stream — keep scanning.
             }
         }
+    }
+}
+
+/// Corner-bracket viewfinder reticle.
+struct ReticleView: View {
+    var body: some View {
+        Canvas { ctx, size in
+            let w = size.width, h = size.height
+            let arm: CGFloat = 28
+            let lw: CGFloat = 4
+            let color = Color.white.opacity(0.9)
+            func corner(_ x: CGFloat, _ y: CGFloat, _ dx: CGFloat, _ dy: CGFloat) {
+                var p = Path()
+                p.move(to: CGPoint(x: x + dx * arm, y: y))
+                p.addLine(to: CGPoint(x: x, y: y))
+                p.addLine(to: CGPoint(x: x, y: y + dy * arm))
+                ctx.stroke(p, with: .color(color), style: StrokeStyle(lineWidth: lw, lineCap: .round))
+            }
+            corner(0, 0, 1, 1)
+            corner(w, 0, -1, 1)
+            corner(0, h, 1, -1)
+            corner(w, h, -1, -1)
+        }
+    }
+}
+
+/// Indeterminate progress arc around the reticle while fountain frames
+/// accumulate (total count is only known once the stream completes).
+struct FountainProgressView: View {
+    let captured: Int
+    @State private var spin = false
+
+    var body: some View {
+        Circle()
+            .trim(from: 0, to: 0.28)
+            .stroke(XonTheme.emerald, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+            .rotationEffect(.degrees(spin ? 360 : 0))
+            .animation(.linear(duration: 1.2).repeatForever(autoreverses: false), value: spin)
+            .onAppear { spin = true }
+            .overlay(
+                Text("\(captured)")
+                    .font(.caption2.bold().monospaced())
+                    .foregroundStyle(XonTheme.emerald)
+            )
     }
 }
 

@@ -43,6 +43,7 @@ final class XonSession: ObservableObject {
     /// Signing flow state.
     @Published var pendingRequest: PendingRequest?
     @Published var pendingDecoded: FfiDecodedTx?
+    @Published var pendingFlow: FfiAssetFlow?
     @Published var pendingSignedOutput: String?
     @Published var pendingSignedOutputIsHex = false
     @Published var qrFragments: [String] = []
@@ -125,6 +126,7 @@ final class XonSession: ObservableObject {
         vault = nil
         pendingRequest = nil
         pendingDecoded = nil
+        pendingFlow = nil
         pendingSignedOutput = nil
         urParts = []
         qrFragments = []
@@ -161,7 +163,7 @@ final class XonSession: ObservableObject {
     // MARK: - Signing flow
 
     /// Accumulated UR fragments while a fountain stream is being scanned.
-    var urParts: [String] = []
+    @Published var urParts: [String] = []
 
     /// Route a scanned UR payload into the sign flow.
     func handleScannedPayload(_ payload: Data, urType: String) {
@@ -170,9 +172,10 @@ final class XonSession: ObservableObject {
                 errorMessage = "Vault locked — unlock before scanning."
                 return
             }
-            let (request, decoded) = try IncomingDecoder.decode(vault, payload: payload, urType: urType)
+            let (request, decoded, flow) = try IncomingDecoder.decode(vault, payload: payload, urType: urType)
             pendingRequest = request
             pendingDecoded = decoded
+            pendingFlow = flow
             pendingSignedOutput = nil
             qrFragments = []
             phase = .signing

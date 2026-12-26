@@ -302,6 +302,24 @@ enum XonVaultStorage {
         return SymmetricKey(data: derived)
     }
 
+    // MARK: - Trusted contacts (address -> label)
+
+    /// Contact labels aren't secret, but they live in the Keychain alongside
+    /// the vault so they share the same "this device only" accessibility.
+    private static let accountContacts = "contacts.v1"
+
+    static func saveContacts(_ contacts: [String: String]) throws {
+        let data = try JSONEncoder().encode(contacts)
+        try store(blob: data, account: accountContacts)
+    }
+
+    static func loadContacts() -> [String: String] {
+        guard let d = try? loadBlob(account: accountContacts),
+              let c = try? JSONDecoder().decode([String: String].self, from: d)
+        else { return [:] }
+        return c
+    }
+
     // MARK: - Keychain blob storage
 
     private static func store(blob: Data, account: String) throws {

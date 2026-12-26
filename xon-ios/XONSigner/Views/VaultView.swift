@@ -5,7 +5,8 @@ import SwiftUI
 struct VaultView: View {
     @EnvironmentObject var session: XonSession
     @State private var showScanner = false
-    @State private var exportXPubs = false
+    @State private var exportWallets = false
+    @State private var showAbout = false
     @State private var confirmWipe = false
 
     var body: some View {
@@ -41,8 +42,16 @@ struct VaultView: View {
                     }
                     .disabled(!session.watchdog.isAirGapped)
 
-                    Button { exportXPubs = true } label: {
-                        Label("Export Watch-Only xPubs", systemImage: "qrcode")
+                    Button { exportWallets = true } label: {
+                        Label("Export Watch-Only Wallet", systemImage: "qrcode")
+                            .frame(maxWidth: .infinity)
+                            .padding()
+                            .background(XonTheme.surfaceRaised)
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                    }
+
+                    Button { showAbout = true } label: {
+                        Label("About & Security", systemImage: "checkmark.shield")
                             .frame(maxWidth: .infinity)
                             .padding()
                             .background(XonTheme.surfaceRaised)
@@ -66,7 +75,8 @@ struct VaultView: View {
             .background(XonTheme.obsidian)
             .navigationTitle("XON")
             .sheet(isPresented: $showScanner) { ScannerView() }
-            .sheet(isPresented: $exportXPubs) { XpubExportView() }
+            .sheet(isPresented: $exportWallets) { ExportWalletSheet() }
+            .sheet(isPresented: $showAbout) { AboutSecurityView() }
             .confirmationDialog("Wipe vault permanently?", isPresented: $confirmWipe, titleVisibility: .visible) {
                 Button("Wipe Everything", role: .destructive) { session.wipeVault() }
                 Button("Cancel", role: .cancel) {}
@@ -79,91 +89,15 @@ struct VaultView: View {
             Text(label.uppercased())
                 .font(.caption.monospaced())
                 .foregroundStyle(XonTheme.textSecondary)
-            Text(address ?? "—")
-                .font(.system(.callout, design: .monospaced))
-                .foregroundStyle(XonTheme.textPrimary)
-                .textSelection(.enabled)
-                .lineLimit(2)
-                .minimumScaleFactor(0.7)
+            if let address {
+                AddressChecksumView(address: address, compact: true)
+            } else {
+                Text("—").foregroundStyle(XonTheme.textSecondary)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
         .background(XonTheme.surface)
         .clipShape(RoundedRectangle(cornerRadius: 12))
-    }
-}
-
-/// Watch-only export: crypto-hdkey UR fragments for xpub/ypub/zpub/vpub.
-struct XpubExportView: View {
-    @EnvironmentObject var session: XonSession
-    @Environment(\.dismiss) private var dismiss
-    @State private var selected: FfiPubKeyType = .zpub
-    @State private var fragments: [String] = []
-    @State private var error: String?
-    @State private var index = 0
-
-    var body: some View {
-        NavigationStack {
-            VStack(spacing: 20) {
-                Picker("Key type", selection: $selected) {
-                    Text("zpub (SegWit)").tag(FfiPubKeyType.zpub)
-                    Text("vpub (Taproot)").tag(FfiPubKeyType.vpub)
-                    Text("xpub (Legacy)").tag(FfiPubKeyType.xpub)
-                    Text("ypub (Nested)").tag(FfiPubKeyType.ypub)
-                }
-                .pickerStyle(.segmented)
-                .padding(.horizontal)
-
-                if fragments.isEmpty {
-                    ProgressView().tint(XonTheme.emerald)
-                        .onAppear { generate() }
-                } else {
-                    QRDisplayView(payload: fragments[index])
-                        .frame(width: 280, height: 280)
-                    Text("\(index + 1) / \(fragments.count)")
-                        .font(.caption.monospaced())
-                        .foregroundStyle(XonTheme.textSecondary)
-                    HStack {
-                        Button("Prev") { index = max(0, index - 1) }.disabled(index == 0)
-                        Button("Next") { index = min(fragments.count - 1, index + 1) }
-                            .disabled(index >= fragments.count - 1)
-                    }
-                    .buttonStyle(.bordered)
-                }
-                if let error { Text(error).foregroundStyle(XonTheme.crimson).font(.caption) }
-                Spacer()
-            }
-            .padding()
-            .background(XonTheme.obsidian)
-            .navigationTitle("Watch-Only Export")
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } } }
-        }
-    }
-
-    private func generate() {
-        Task {
-            do {
-                guard let vault = session.vault else { return }
-                let path: String
-                switch selected {
-                case .zpub: path = "m/84'/0'/0'"
-                case .vpub: path = "m/86'/0'/0'"
-                case .ypub: path = "m/49'/0'/0'"
-                case .xpub: path = "m/44'/0'/0'"
-                @unknown default: path = "m/84'/0'/0'"
-                }
-                let xpub = try await XonBridge.run {
-                    try vault.extendedPubkey(path: path, keyType: selected)
-                }
-                let ed25519 = false
-                let parts = try await XonBridge.run {
-                    try urEncodeHdkey(xpub: xpub, ed25519: ed25519, fragmentLen: QrDensity.current.fragmentLen)
-                }
-                fragments = parts
-                index = 0
-            } catch {
-                self.error = error.localizedDescription
-            }
-        }
     }
 }

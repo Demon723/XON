@@ -1,30 +1,35 @@
 import Foundation
 
-/// Turns a scanned `ur:bytes` payload into a (PendingRequest, decoded-summary)
-/// pair for the sign flow. Requires the unlocked vault because the FFI decode
-/// methods live on `XonVault` (they need no key material, but that's where the
-/// UniFFI surface exposes them).
+/// Turns a scanned `ur:bytes` payload into a (PendingRequest, decoded-summary,
+/// asset-flow) triple for the sign flow. Requires the unlocked vault because
+/// the UniFFI decode methods live on `XonVault`.
 ///
 /// Detection order:
 ///   1. UTF-8 JSON            -> EIP-712 typed data
 ///   2. ASCII hex             -> EVM transaction
 ///   3. base64                -> PSBT (magic `psbt\xff`) or raw Solana tx
 ///   4. raw bytes             -> Solana transaction
-enum IncomingDecoder {
+struct IncomingDecoder {
 
     struct DecodeFailure: Error, CustomStringConvertible {
         let description: String
         init(_ s: String) { description = s }
     }
 
-    static func decode(_ vault: XonVault, payload: Data, urType: String) throws -> (PendingRequest, FfiDecodedTx) {
+    /// - Returns: (request to sign, human-readable summary, Clear-Signing flow)
+    static func decode(_ vault: XonVault, payload: Data, urType: String) throws
+        -> (PendingRequest, FfiDecodedTx, FfiAssetFlow?)
+    {
         if let text = String(data: payload, encoding: .utf8) {
             let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
             if trimmed.hasPrefix("{") {
-                return (.eip712Json(trimmed), try eip712Summary(json: trimmed))
+                return (.eip712Json(trimmed),
+                        try eip712Summary(json: trimmed),
+                        nil)
             }
             if looksLikeHex(trimmed), let tx = try? vault.decodeEvmTx(txHex: trimmed) {
-                return (.evmTxHex(trimmed), tx)
+                let flow = try? vault.evmFlow(txHex: trimmed)
+                return (.evmTxHex(trimmed), tx, flow)
             }
             if let b64 = Data(base64Encoded: trimmed), !b64.isEmpty {
                 return try decodeBinary(vault, b64)
@@ -33,15 +38,19 @@ enum IncomingDecoder {
         return try decodeBinary(vault, payload)
     }
 
-    private static func decodeBinary(_ vault: XonVault, _ data: Data) throws -> (PendingRequest, FfiDecodedTx) {
+    private static func decodeBinary(_ vault: XonVault, _ data: Data) throws
+        -> (PendingRequest, FfiDecodedTx, FfiAssetFlow?)
+    {
         // PSBT magic: "psbt" + 0xff
         if data.count > 5 && data.prefix(5).elementsEqual([0x70, 0x73, 0x62, 0x74, 0xff]) {
             let b64 = data.base64EncodedString()
             let summary = try vault.decodePsbt(psbtBase64: b64)
-            return (.psbtBase64(b64), summary)
+            let flow = try? vault.psbtFlow(psbtBase64: b64)
+            return (.psbtBase64(b64), summary, flow)
         }
         if let tx = try? vault.decodeSolanaTx(txBytes: data) {
-            return (.solanaTx(data), tx)
+            let flow = try? vault.solanaFlow(txBytes: data)
+            return (.solanaTx(data), tx, flow)
         }
         throw DecodeFailure("Unrecognized payload (not EVM hex, PSBT, or Solana tx)")
     }

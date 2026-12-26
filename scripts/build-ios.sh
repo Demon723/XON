@@ -68,3 +68,23 @@ xcodebuild -create-xcframework \
 
 echo "==> Done: $FFW_DIR/XonCore.xcframework"
 echo "    Swift bindings: $SWIFT_OUT/xon_core.swift"
+
+# Stamp build identity into the app target (About & Security screen).
+GIT_SHA="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+GIT_DIRTY="$(git -C "$ROOT" status --porcelain 2>/dev/null | head -1 | grep -q . && echo true || echo false)"
+RUSTC_VER="$(rustc --version 2>/dev/null | awk '{print $2}' || echo unknown)"
+CORE_VER="$(grep -m1 '^version' "$CORE/Cargo.toml" | sed 's/.*"\(.*\)"/\1/')"
+cat > "$ROOT/xon-ios/XONSigner/BuildInfo.swift" <<EOF
+import Foundation
+
+/// Build-time identity stamped by scripts/build-ios.sh.
+/// Regenerated on every \`./scripts/build-ios.sh\` run; the checked-in
+/// defaults keep plain \`xcodebuild\` invocations working.
+enum BuildInfo {
+    static let gitCommit: String = "$GIT_SHA"
+    static let gitDirty: Bool = $GIT_DIRTY
+    static let rustcVersion: String = "$RUSTC_VER"
+    static let xonCoreVersion: String = "$CORE_VER"
+}
+EOF
+echo "    BuildInfo: commit=$GIT_SHA rustc=$RUSTC_VER core=$CORE_VER"

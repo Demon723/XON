@@ -58,6 +58,12 @@ final class XonRadioWatchdog: NSObject, ObservableObject {
         networkStatusKnown && !networkSatisfied && btReady && !btPoweredOn
     }
 
+    /// Network confirmed down (any radio: Wi-Fi/cellular).
+    var networkDown: Bool { networkStatusKnown && !networkSatisfied }
+
+    /// Bluetooth confirmed powered off.
+    var bluetoothOff: Bool { btReady && !btPoweredOn }
+
     private func recompute() {
         let newState: RadioState
         if networkSatisfied {

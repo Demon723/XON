@@ -20,6 +20,7 @@ extern crate std;
 #[cfg(feature = "ffi")]
 uniffi::setup_scaffolding!();
 
+pub mod assetflow;
 pub mod bip39;
 pub mod bitcoin;
 pub mod decoder;

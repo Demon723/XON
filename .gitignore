@@ -15,3 +15,4 @@ xon-ios/Sources/XonCoreFFI/
 
 # macOS
 .DS_Store
+.claude-flow/

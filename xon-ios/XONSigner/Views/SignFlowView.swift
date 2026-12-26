@@ -9,6 +9,7 @@ struct SignFlowView: View {
     @State private var qrIndex = 0
     @State private var density = QrDensity.current
     @State private var fps = QrFrameRate.current
+    @State private var dangerAck = false
     @State private var timer = Timer.publish(every: 0.1, on: .main, in: .common).autoconnect()
 
     var body: some View {
@@ -17,7 +18,10 @@ struct SignFlowView: View {
                 if let output = session.pendingSignedOutput {
                     signedView(output)
                 } else if let decoded = session.pendingDecoded {
-                    verificationCard(decoded)
+                    ClearSignCardView(decoded: decoded, flow: session.pendingFlow)
+                    if session.pendingDecoded?.level == .critical {
+                        DangerAckView(acknowledged: $dangerAck)
+                    }
                     authorizeButton
                 } else {
                     ProgressView().tint(XonTheme.emerald)
@@ -37,83 +41,33 @@ struct SignFlowView: View {
             guard !session.qrFragments.isEmpty else { return }
             qrIndex = (qrIndex + 1) % session.qrFragments.count
         }
+        .onChange(of: session.phase) { _, _ in dangerAck = false }
     }
 
-    // MARK: - Verification card
-
-    private func verificationCard(_ d: FfiDecodedTx) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text(d.chain.uppercased())
-                    .font(.headline.monospaced())
-                    .foregroundStyle(XonTheme.textPrimary)
-                Spacer()
-                Text(XonTheme.riskLabel(d.level))
-                    .font(.caption.bold().monospaced())
-                    .padding(6)
-                    .background(XonTheme.riskColor(d.level).opacity(0.15))
-                    .foregroundStyle(XonTheme.riskColor(d.level))
-                    .clipShape(Capsule())
-            }
-
-            if d.durableNonce {
-                Label("Durable nonce — immune to blockhash expiry", systemImage: "checkmark.shield")
-                    .font(.caption)
-                    .foregroundStyle(XonTheme.emerald)
-            }
-
-            ForEach(Array(d.actions.enumerated()), id: \.offset) { _, a in
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(a.description)
-                        .font(.subheadline)
-                        .foregroundStyle(XonTheme.textPrimary)
-                    if let to = a.toAddress {
-                        Text("→ \(to)")
-                            .font(.system(.caption, design: .monospaced))
-                            .foregroundStyle(XonTheme.emerald)
-                            .lineLimit(1)
-                    }
-                    if let amt = a.amountRaw {
-                        Text("amount: \(amt)\(a.token.map { " \($0)" } ?? "")")
-                            .font(.caption.monospaced())
-                            .foregroundStyle(XonTheme.textSecondary)
-                    }
-                }
-                .padding()
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(XonTheme.surface)
-                .clipShape(RoundedRectangle(cornerRadius: 10))
-            }
-
-            ForEach(Array(d.risks.enumerated()), id: \.offset) { _, r in
-                HStack(alignment: .top, spacing: 8) {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .foregroundStyle(XonTheme.riskColor(r.level))
-                    Text(r.message)
-                        .font(.caption)
-                        .foregroundStyle(XonTheme.textSecondary)
-                }
-                .padding()
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(XonTheme.riskColor(r.level).opacity(0.08))
-                .clipShape(RoundedRectangle(cornerRadius: 10))
-            }
-        }
-    }
+    // MARK: - Verification card is now ClearSignCardView (see body)
 
     private var authorizeButton: some View {
-        Button {
+        let criticalBlocked = (session.pendingDecoded?.level == .critical) && !dangerAck
+        return Button {
             authenticateAndSign()
         } label: {
             Text(authenticating ? "Authenticating…" : "Authorize with Face ID")
                 .font(.headline)
                 .frame(maxWidth: .infinity)
                 .padding()
-                .background(session.watchdog.isAirGapped ? XonTheme.emerald : XonTheme.surfaceRaised)
-                .foregroundStyle(session.watchdog.isAirGapped ? .black : XonTheme.textSecondary)
+                .background(
+                    criticalBlocked || !session.watchdog.isAirGapped
+                        ? XonTheme.surfaceRaised
+                        : XonTheme.emerald
+                )
+                .foregroundStyle(
+                    criticalBlocked || !session.watchdog.isAirGapped
+                        ? XonTheme.textSecondary
+                        : .black
+                )
                 .clipShape(RoundedRectangle(cornerRadius: 12))
         }
-        .disabled(authenticating || !session.watchdog.isAirGapped)
+        .disabled(authenticating || criticalBlocked || !session.watchdog.isAirGapped)
     }
 
     // MARK: - Signed output + QR

@@ -845,6 +845,19 @@ pub fn finalize_psbt_p2wpkh(psbt: &Psbt) -> Result<Vec<u8>, HdError> {
 }
 
 /// Decode a PSBT from base64 (typical QR transport encoding).
+/// Total output sats and implied miner fee (inputs − outputs) for a PSBT.
+/// Returns None when the unsigned tx can't be parsed or any input lacks a
+/// witness UTXO (fee then can't be computed exactly).
+pub fn psbt_value_summary(psbt: &Psbt) -> Option<(u64, u64)> {
+    let (_, _, outputs, _, _) = parse_tx_full(&psbt.unsigned_tx).ok()?;
+    let out_total: u64 = outputs.iter().map(|o| o.value).sum();
+    let mut in_total = 0u64;
+    for i in &psbt.inputs {
+        in_total = in_total.saturating_add(i.witness_utxo.as_ref()?.1);
+    }
+    Some((out_total, in_total.saturating_sub(out_total)))
+}
+
 pub fn parse_psbt_base64(b64: &str) -> Result<Psbt, HdError> {
     use base64::Engine;
     let data = base64::engine::general_purpose::STANDARD

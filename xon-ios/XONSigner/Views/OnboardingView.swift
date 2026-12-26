@@ -2,6 +2,7 @@ import SwiftUI
 import Security
 
 enum OnboardingStep {
+    case airgap
     case entropy
     case words
     case quiz
@@ -12,9 +13,7 @@ enum OnboardingStep {
 /// duress PIN -> vault adopted into the session.
 struct OnboardingView: View {
     @EnvironmentObject var session: XonSession
-    @State private var step: OnboardingStep = .entropy
-    @State private var osRandom = Data()
-    @State private var diceHex = ""
+    @State private var step: OnboardingStep = .airgap
     @State private var busy = false
     @State private var quizIndices: [Int] = []
     @State private var quizCorrect = 0
@@ -29,6 +28,7 @@ struct OnboardingView: View {
         ScrollView {
             VStack(spacing: 20) {
                 switch step {
+                case .airgap: airgapStep
                 case .entropy: entropyStep
                 case .words: wordsStep
                 case .quiz: quizStep
@@ -40,58 +40,45 @@ struct OnboardingView: View {
         .background(XonTheme.obsidian)
     }
 
-    // MARK: - Step 1: entropy
+    // MARK: - Step 0: live air-gap checklist
 
-    private var entropyStep: some View {
-        VStack(spacing: 16) {
-            Text("Create Vault")
-                .font(.largeTitle.bold())
-                .foregroundStyle(XonTheme.textPrimary)
-            Text("XON mixes OS CSPRNG entropy with optional physical entropy (dice rolls). This device must stay offline forever after setup.")
-                .font(.subheadline)
-                .foregroundStyle(XonTheme.textSecondary)
-                .multilineTextAlignment(.center)
-
-            TextField("Optional: dice-roll hex (e.g. 4a9f…)", text: $diceHex)
-                .textFieldStyle(.roundedBorder)
-                .font(.system(.body, design: .monospaced))
-                .autocorrectionDisabled()
-                .textInputAutocapitalization(.never)
-
+    private var airgapStep: some View {
+        VStack(spacing: 20) {
+            OnboardingAirGapView()
             Button {
-                gatherEntropy()
+                step = .entropy
             } label: {
-                Text(busy ? "Generating…" : "Generate 128-bit Entropy")
+                Text("Continue to Entropy Setup")
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .padding()
-                    .background(XonTheme.emerald)
-                    .foregroundStyle(.black)
+                    .background(session.watchdog.isAirGapped ? XonTheme.emerald : XonTheme.surfaceRaised)
+                    .foregroundStyle(session.watchdog.isAirGapped ? .black : XonTheme.textSecondary)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
             }
-            .disabled(busy)
-            if let error {
-                Text(error).foregroundStyle(XonTheme.crimson).font(.caption)
-            }
+            .disabled(!session.watchdog.isAirGapped)
         }
     }
 
-    private func gatherEntropy() {
+    // MARK: - Step 1: entropy
+
+    private var entropyStep: some View {
+        EntropyCollectorView { osRandom, motionNoise, diceHex in
+            gatherEntropy(osRandom: osRandom, motionNoise: motionNoise, diceHex: diceHex)
+        }
+    }
+
+    private func gatherEntropy(osRandom: Data, motionNoise: Data, diceHex: String) {
         busy = true
         error = nil
         Task {
             do {
-                var rnd = [UInt8](repeating: 0, count: 16)
-                let status = SecRandomCopyBytes(kSecRandomDefault, rnd.count, &rnd)
-                guard status == errSecSuccess else { throw NSError(domain: "SecRandom", code: Int(status)) }
-                osRandom = Data(rnd)
-
-                // fromEntropy() mixes OS random + camera noise + dice hex.
+                // fromEntropy() mixes OS random + sensor noise + dice hex.
                 let vault = try await XonBridge.run {
                     try XonVault.fromEntropy(
                         osRandom: osRandom,
-                        cameraNoise: Data(),
-                        diceRollsHex: diceHex.trimmingCharacters(in: .whitespaces),
+                        cameraNoise: motionNoise,
+                        diceRollsHex: diceHex,
                         ephemeral: false
                     )
                 }

@@ -339,3 +339,109 @@ fn ephemeral_seed_signs_without_persistence() {
     let sol = signer.solana_address().unwrap();
     assert_eq!(sol.len(), 44);
 }
+
+// ------------------------------------------------------- Asset flows (2.0) --
+
+fn mk_evm_tx(to: Option<&str>, data: Vec<u8>, value: u128) -> EvmTransaction {
+    EvmTransaction {
+        tx_type: EvmTxType::Eip1559,
+        chain_id: 1,
+        nonce: 0,
+        gas_price: Some(30_000_000_000),
+        max_priority_fee: None,
+        max_fee: None,
+        gas_limit: 100_000,
+        to: to.map(|t| hex(t).as_slice().try_into().unwrap()),
+        value,
+        data,
+        access_list: vec![],
+        v: 0,
+        r: [0u8; 32],
+        s: [0u8; 32],
+    }
+}
+
+#[test]
+fn assetflow_evm_native_send() {
+    let tx = mk_evm_tx(Some("6b175474e89094c44da98b954eedeac495271d0f"), vec![], 1_500_000_000_000_000_000);
+    let f = xon_core::assetflow::evm_flow(&tx);
+    assert_eq!(f.kind, xon_core::assetflow::FlowKind::Send);
+    let out = f.outgoing.unwrap();
+    assert_eq!(out.symbol, "ETH");
+    assert_eq!(out.formatted, "1.5");
+    assert!(f.network_fee.unwrap().ends_with("ETH"));
+}
+
+#[test]
+fn assetflow_evm_usdc_approval() {
+    // approve(spender, MAX_UINT256) on the USDC contract.
+    let spender = hex("6b175474e89094c44da98b954eedeac495271d0f");
+    let mut data = vec![0x09, 0x5e, 0xa7, 0xb3];
+    let mut w = vec![0u8; 12];
+    w.extend_from_slice(&spender);
+    data.extend_from_slice(&w);
+    data.extend_from_slice(&[0xffu8; 32]);
+
+    let tx = mk_evm_tx(
+        Some("a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"), // USDC
+        data,
+        0,
+    );
+    let f = xon_core::assetflow::evm_flow(&tx);
+    assert_eq!(f.kind, xon_core::assetflow::FlowKind::TokenApproval);
+    let out = f.outgoing.unwrap();
+    assert_eq!(out.symbol, "USDC");
+    assert_eq!(out.contract.as_deref().map(|c| c.to_lowercase()).as_deref(), Some("0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"));
+}
+
+#[test]
+fn assetflow_evm_uniswap_swap() {
+    // exactInputSingle selector on the Uniswap V3 SwapRouter.
+    let mut data = vec![0x41, 0xff, 0xf8, 0x70];
+    data.extend_from_slice(&[0u8; 32 * 8]);
+    let tx = mk_evm_tx(
+        Some("e592427a0aece92de3edee1f18e0157c05861564"), // UniV3 router
+        data,
+        0,
+    );
+    let f = xon_core::assetflow::evm_flow(&tx);
+    assert_eq!(f.kind, xon_core::assetflow::FlowKind::Swap);
+    assert_eq!(f.protocol_name.as_deref(), Some("Uniswap V3"));
+}
+
+#[test]
+fn assetflow_solana_transfer() {
+    // System transfer of 0.5 SOL: header + keys + blockhash + ix(disc=2, lamports).
+    let sys = bs58::decode("11111111111111111111111111111111").into_vec().unwrap();
+    let dst: [u8; 32] = [7u8; 32];
+    let mut msg = vec![1u8];
+    msg.extend_from_slice(&[0u8; 64]);
+    msg.extend_from_slice(&[1u8, 0, 1]);
+    msg.push(2u8);
+    msg.extend_from_slice(&sys);
+    msg.extend_from_slice(&dst);
+    msg.extend_from_slice(&[0u8; 32]);
+    msg.push(1);
+    msg.push(0); // program_id_index 0 = system
+    msg.push(2); // 2 accounts
+    msg.push(0);
+    msg.push(1);
+    let mut data = 2u32.to_le_bytes().to_vec();
+    data.extend_from_slice(&500_000_000u64.to_le_bytes());
+    msg.push(data.len() as u8);
+    msg.extend_from_slice(&data);
+    let tx = xon_core::solana::parse_transaction(&msg).unwrap();
+    let f = xon_core::assetflow::solana_flow(&tx);
+    assert_eq!(f.kind, xon_core::assetflow::FlowKind::Send);
+    let out = f.outgoing.unwrap();
+    assert_eq!(out.symbol, "SOL");
+    assert_eq!(out.formatted, "0.5");
+}
+
+#[test]
+fn assetflow_identicon_deterministic() {
+    let a = xon_core::assetflow::identicon_seed("0x6b175474e89094c44da98b954eedeac495271d0f");
+    let b = xon_core::assetflow::identicon_seed("0x6b175474e89094c44da98b954eedeac495271d0f");
+    assert_eq!(a, b);
+    assert_ne!(a, xon_core::assetflow::identicon_seed("0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"));
+}

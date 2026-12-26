@@ -127,6 +127,74 @@ impl From<DecodedTransaction> for FfiDecodedTx {
     }
 }
 
+// -------------------------------------------------- Clear-Signing flows --
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum FfiFlowKind {
+    Send,
+    Swap,
+    TokenApproval,
+    NftTransfer,
+    ContractCall,
+    AuthorityChange,
+}
+
+impl From<crate::assetflow::FlowKind> for FfiFlowKind {
+    fn from(k: crate::assetflow::FlowKind) -> Self {
+        use crate::assetflow::FlowKind as K;
+        match k {
+            K::Send => FfiFlowKind::Send,
+            K::Swap => FfiFlowKind::Swap,
+            K::TokenApproval => FfiFlowKind::TokenApproval,
+            K::NftTransfer => FfiFlowKind::NftTransfer,
+            K::ContractCall => FfiFlowKind::ContractCall,
+            K::AuthorityChange => FfiFlowKind::AuthorityChange,
+        }
+    }
+}
+
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct FfiAsset {
+    pub symbol: String,
+    pub amount_raw: String,
+    pub formatted: String,
+    pub contract: Option<String>,
+}
+
+impl From<crate::assetflow::AssetAmount> for FfiAsset {
+    fn from(a: crate::assetflow::AssetAmount) -> Self {
+        FfiAsset {
+            symbol: a.symbol,
+            amount_raw: a.amount_raw,
+            formatted: a.formatted,
+            contract: a.contract,
+        }
+    }
+}
+
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct FfiAssetFlow {
+    pub kind: FfiFlowKind,
+    pub outgoing: Option<FfiAsset>,
+    pub incoming: Option<FfiAsset>,
+    pub protocol_name: Option<String>,
+    pub network_badge: String,
+    pub network_fee: Option<String>,
+}
+
+impl From<crate::assetflow::AssetFlow> for FfiAssetFlow {
+    fn from(f: crate::assetflow::AssetFlow) -> Self {
+        FfiAssetFlow {
+            kind: f.kind.into(),
+            outgoing: f.outgoing.map(Into::into),
+            incoming: f.incoming.map(Into::into),
+            protocol_name: f.protocol_name,
+            network_badge: f.network_badge,
+            network_fee: f.network_fee,
+        }
+    }
+}
+
 #[derive(Debug, Clone, uniffi::Record)]
 pub struct FfiBtcAddresses {
     pub p2wpkh: String,
@@ -429,6 +497,27 @@ impl XonVault {
             risks,
         })
     }
+
+    // --------------------------------------------------- asset flows -----
+
+    /// Clear-Signing 2.0 flow analysis for a raw EVM tx (hex).
+    pub fn evm_flow(&self, tx_hex: String) -> Result<FfiAssetFlow, XonError> {
+        let tx = evm::decode_transaction(&tx_hex).map_err(|e| XonError::Decode(format!("{:?}", e)))?;
+        Ok(crate::assetflow::evm_flow(&tx).into())
+    }
+
+    /// Clear-Signing 2.0 flow analysis for raw Solana tx bytes.
+    pub fn solana_flow(&self, tx_bytes: Vec<u8>) -> Result<FfiAssetFlow, XonError> {
+        let tx = crate::solana::parse_transaction(&tx_bytes)
+            .map_err(|e| XonError::Decode(format!("{:?}", e)))?;
+        Ok(crate::assetflow::solana_flow(&tx).into())
+    }
+
+    /// Clear-Signing 2.0 flow analysis for a base64 PSBT.
+    pub fn psbt_flow(&self, psbt_base64: String) -> Result<FfiAssetFlow, XonError> {
+        let psbt = crate::bitcoin::parse_psbt_base64(&psbt_base64)?;
+        Ok(crate::assetflow::psbt_flow(&psbt).into())
+    }
 }
 
 // ------------------------------------------------------- free functions --
@@ -516,6 +605,13 @@ pub fn ur_decode_parts(parts: Vec<String>) -> Result<FfiDecodedUr, XonError> {
         payload: d.payload,
         multipart: d.multipart,
     })
+}
+
+/// Deterministic identicon seed for an address — SHA-256 of the canonical
+/// string. The app renders a mirrored 8x8 blockie from these 32 bytes.
+#[uniffi::export]
+pub fn identicon_seed(address: String) -> Vec<u8> {
+    crate::assetflow::identicon_seed(&address).to_vec()
 }
 
 /// Verify a signed `XON-ABI-V1` registry update payload (Ed25519, pinned key).
