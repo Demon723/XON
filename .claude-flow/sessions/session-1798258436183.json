@@ -1,0 +1,15 @@
+{
+  "id": "session-1798258436183",
+  "startedAt": "2026-12-26T04:13:56.183Z",
+  "cwd": "/Users/adikamble/XON",
+  "context": {},
+  "metrics": {
+    "edits": 0,
+    "commands": 0,
+    "tasks": 0,
+    "errors": 0
+  },
+  "restoredAt": "2026-12-26T04:17:26.823Z",
+  "endedAt": "2026-12-26T04:17:37.871Z",
+  "duration": 221689
+}

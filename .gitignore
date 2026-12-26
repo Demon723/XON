@@ -1,0 +1,17 @@
+# Rust
+target/
+Cargo.lock.bak
+
+# Xcode
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xcscmblueprint
+build/
+
+# Generated UniFFI artifacts (regenerate via scripts/build-ios.sh)
+xon-ios/Vendor/
+xon-ios/Sources/XonCoreFFI/
+
+# macOS
+.DS_Store

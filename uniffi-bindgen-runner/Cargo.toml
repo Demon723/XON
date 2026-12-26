@@ -1,0 +1,14 @@
+[package]
+name = "xon-uniffi-bindgen"
+version = "0.1.0"
+edition = "2021"
+description = "Thin CLI wrapper around uniffi_bindgen::generate_swift_bindings for XON"
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+uniffi_bindgen = "=0.29.5"
+camino = "1"
+
+[profile.release]
+lto = true
+codegen-units = 1

@@ -1,0 +1,356 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A10000000000000000000001 /* XonCore.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* XonCore.xcframework */; };
+		A85CDBFBED48495D9BEA0021 /* xon_core.swift in Sources */ = {isa = PBXBuildFile; fileRef = 596673AFB4FC4B8FBC1E8745 /* xon_core.swift */; };
+		B00000000000000000000002 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000001 /* Theme.swift */; };
+		B00000000000000000000004 /* XONSignerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000003 /* XONSignerApp.swift */; };
+		B00000000000000000000006 /* XonRadioWatchdog.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000005 /* XonRadioWatchdog.swift */; };
+		B00000000000000000000008 /* XonSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000007 /* XonSession.swift */; };
+		B0000000000000000000000A /* XonVaultStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000009 /* XonVaultStorage.swift */; };
+		B0000000000000000000000C /* IncomingDecoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0000000000000000000000B /* IncomingDecoder.swift */; };
+		B0000000000000000000000E /* XonBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0000000000000000000000D /* XonBridge.swift */; };
+		B00000000000000000000010 /* LockedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0000000000000000000000F /* LockedView.swift */; };
+		B00000000000000000000012 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000011 /* OnboardingView.swift */; };
+		B00000000000000000000014 /* QRDisplayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000013 /* QRDisplayView.swift */; };
+		B00000000000000000000016 /* ScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000015 /* ScannerView.swift */; };
+		B00000000000000000000018 /* SignFlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000017 /* SignFlowView.swift */; };
+		B0000000000000000000001A /* VaultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000019 /* VaultView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A20000000000000000000001 /* XonCore.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = XonCore.xcframework; path = XonCore.xcframework; sourceTree = "<group>"; };
+		A20000000000000000000002 /* XONSigner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = XONSigner.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		596673AFB4FC4B8FBC1E8745 /* xon_core.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Sources/XonCoreFFI/xon_core.swift"; sourceTree = "<group>"; };
+		B00000000000000000000001 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Theme.swift"; sourceTree = "<group>"; };
+		B00000000000000000000003 /* XONSignerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "XONSignerApp.swift"; sourceTree = "<group>"; };
+		B00000000000000000000005 /* XonRadioWatchdog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "XonRadioWatchdog.swift"; sourceTree = "<group>"; };
+		B00000000000000000000007 /* XonSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "XonSession.swift"; sourceTree = "<group>"; };
+		B00000000000000000000009 /* XonVaultStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "XonVaultStorage.swift"; sourceTree = "<group>"; };
+		B0000000000000000000000B /* IncomingDecoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "IncomingDecoder.swift"; sourceTree = "<group>"; };
+		B0000000000000000000000D /* XonBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "XonBridge.swift"; sourceTree = "<group>"; };
+		B0000000000000000000000F /* LockedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LockedView.swift"; sourceTree = "<group>"; };
+		B00000000000000000000011 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OnboardingView.swift"; sourceTree = "<group>"; };
+		B00000000000000000000013 /* QRDisplayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "QRDisplayView.swift"; sourceTree = "<group>"; };
+		B00000000000000000000015 /* ScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ScannerView.swift"; sourceTree = "<group>"; };
+		B00000000000000000000017 /* SignFlowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SignFlowView.swift"; sourceTree = "<group>"; };
+		B00000000000000000000019 /* VaultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VaultView.swift"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A30000000000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000000000000000000001 /* XonCore.xcframework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A40000000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				A40000000000000000000002 /* XONSigner */,
+				A40000000000000000000003 /* Sources */,
+				A40000000000000000000004 /* Vendor */,
+				596673AFB4FC4B8FBC1E8745 /* xon_core.swift */,
+				A40000000000000000000005 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A40000000000000000000002 /* XONSigner */ = {
+			isa = PBXGroup;
+			children = (
+				B00000000000000000000001 /* Theme.swift */,
+				B00000000000000000000003 /* XONSignerApp.swift */,
+				B00000000000000000000005 /* XonRadioWatchdog.swift */,
+				B00000000000000000000007 /* XonSession.swift */,
+				B00000000000000000000009 /* XonVaultStorage.swift */,
+				A40000000000000000000007 /* Services */,
+				A40000000000000000000008 /* Views */,
+			);
+			path = XONSigner;
+			sourceTree = "<group>";
+		};
+		A40000000000000000000003 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				A40000000000000000000006 /* XonCoreFFI */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		A40000000000000000000004 /* Vendor */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000001 /* XonCore.xcframework */,
+			);
+			path = Vendor;
+			sourceTree = "<group>";
+		};
+		A40000000000000000000005 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000002 /* XONSigner.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A40000000000000000000006 /* XonCoreFFI */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = XonCoreFFI;
+			sourceTree = "<group>";
+		};
+		A40000000000000000000007 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				B0000000000000000000000B /* IncomingDecoder.swift */,
+				B0000000000000000000000D /* XonBridge.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		A40000000000000000000008 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				B0000000000000000000000F /* LockedView.swift */,
+				B00000000000000000000011 /* OnboardingView.swift */,
+				B00000000000000000000013 /* QRDisplayView.swift */,
+				B00000000000000000000015 /* ScannerView.swift */,
+				B00000000000000000000017 /* SignFlowView.swift */,
+				B00000000000000000000019 /* VaultView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A50000000000000000000001 /* XONSigner */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A60000000000000000000002 /* Build configuration list for PBXNativeTarget "XONSigner" */;
+			buildPhases = (
+				A70000000000000000000001 /* Sources */,
+				A30000000000000000000001 /* Frameworks */,
+				A70000000000000000000002 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = XONSigner;
+			productName = XONSigner;
+			productReference = A20000000000000000000002 /* XONSigner.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A80000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					A50000000000000000000001 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = A60000000000000000000001 /* Build configuration list for PBXProject "XONSigner" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = A40000000000000000000001;
+			productRefGroup = A40000000000000000000005 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A50000000000000000000001 /* XONSigner */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A70000000000000000000002 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A70000000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A85CDBFBED48495D9BEA0021 /* xon_core.swift in Sources */,
+				B00000000000000000000002 /* Theme.swift in Sources */,
+				B00000000000000000000004 /* XONSignerApp.swift in Sources */,
+				B00000000000000000000006 /* XonRadioWatchdog.swift in Sources */,
+				B00000000000000000000008 /* XonSession.swift in Sources */,
+				B0000000000000000000000A /* XonVaultStorage.swift in Sources */,
+				B0000000000000000000000C /* IncomingDecoder.swift in Sources */,
+				B0000000000000000000000E /* XonBridge.swift in Sources */,
+				B00000000000000000000010 /* LockedView.swift in Sources */,
+				B00000000000000000000012 /* OnboardingView.swift in Sources */,
+				B00000000000000000000014 /* QRDisplayView.swift in Sources */,
+				B00000000000000000000016 /* ScannerView.swift in Sources */,
+				B00000000000000000000018 /* SignFlowView.swift in Sources */,
+				B0000000000000000000001A /* VaultView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		A90000000000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		A90000000000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		A90000000000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				EXCLUDED_ARCHS = x86_64;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = XON;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
+				INFOPLIST_KEY_NSCameraUsageDescription = "XON uses the camera exclusively to scan offline QR codes from watch-only wallets. No image data ever leaves this device.";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "XON requires Face ID or Touch ID to authorize transaction signing. Biometric data never leaves the Secure Enclave.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = io.xonsigner.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A90000000000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				EXCLUDED_ARCHS = x86_64;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = XON;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
+				INFOPLIST_KEY_NSCameraUsageDescription = "XON uses the camera exclusively to scan offline QR codes from watch-only wallets. No image data ever leaves this device.";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "XON requires Face ID or Touch ID to authorize transaction signing. Biometric data never leaves the Secure Enclave.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = io.xonsigner.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A60000000000000000000001 /* Build configuration list for PBXProject "XONSigner" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A90000000000000000000001 /* Debug */,
+				A90000000000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A60000000000000000000002 /* Build configuration list for PBXNativeTarget "XONSigner" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A90000000000000000000003 /* Debug */,
+				A90000000000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A80000000000000000000001 /* Project object */;
+}
