@@ -29,6 +29,7 @@
 		B00000000000000000000024 /* ExportWalletSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000023 /* ExportWalletSheet.swift */; };
 		B00000000000000000000026 /* OnboardingAirGapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000025 /* OnboardingAirGapView.swift */; };
 		B00000000000000000000028 /* BuildInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000027 /* BuildInfo.swift */; };
+		B0000000000000000000002A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B00000000000000000000029 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -55,6 +56,7 @@
 		B00000000000000000000023 /* ExportWalletSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ExportWalletSheet.swift"; sourceTree = "<group>"; };
 		B00000000000000000000025 /* OnboardingAirGapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OnboardingAirGapView.swift"; sourceTree = "<group>"; };
 		B00000000000000000000027 /* BuildInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BuildInfo.swift"; sourceTree = "<group>"; };
+		B00000000000000000000029 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Assets.xcassets"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -91,6 +93,7 @@
 				B00000000000000000000027 /* BuildInfo.swift */,
 				A40000000000000000000007 /* Services */,
 				A40000000000000000000008 /* Views */,
+				A40000000000000000000009 /* Assets.xcassets */,
 			);
 			path = XONSigner;
 			sourceTree = "<group>";
@@ -209,6 +212,9 @@
 
 /* Begin PBXResourcesBuildPhase section */
 		A70000000000000000000002 /* Resources */ = {
+			files = (
+				B0000000000000000000002A /* Assets.xcassets in Resources */,
+			);
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
