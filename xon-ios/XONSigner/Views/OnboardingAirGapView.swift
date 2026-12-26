@@ -62,6 +62,26 @@ struct OnboardingAirGapView: View {
                     .font(.caption)
                     .foregroundStyle(XonTheme.amber)
             }
+
+            // Developer escape hatch — visible during onboarding so users
+            // can test without airplane mode. Off by default.
+            Toggle(isOn: Binding(
+                get: { session.allowNonAirGap },
+                set: { session.allowNonAirGap = $0 }
+            )) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Skip air-gap (developer)")
+                        .font(.callout.bold())
+                        .foregroundStyle(XonTheme.textPrimary)
+                    Text("Allows use while Wi-Fi/cellular/BT are on. Never enable with real funds.")
+                        .font(.caption2)
+                        .foregroundStyle(XonTheme.amber)
+                }
+            }
+            .tint(XonTheme.amber)
+            .padding(12)
+            .background(XonTheme.amber.opacity(0.06))
+            .clipShape(RoundedRectangle(cornerRadius: 10))
         }
         .padding(24)
     }

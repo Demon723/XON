@@ -63,6 +63,15 @@ struct LockedView: View {
                     .font(.caption)
                     .foregroundStyle(XonTheme.amber)
             }
+
+            Toggle(isOn: Binding(
+                get: { session.allowNonAirGap },
+                set: { session.allowNonAirGap = $0 }
+            )) {
+                Text("Skip air-gap (developer)")
+                    .font(.caption.bold())
+            }
+            .tint(XonTheme.amber)
             Spacer()
         }
     }
