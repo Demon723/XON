@@ -34,7 +34,7 @@ struct LockedView: View {
                     .foregroundStyle(.black)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
             }
-            .disabled(authenticating || !session.watchdog.isAirGapped)
+            .disabled(authenticating || !session.canOperate)
             .padding(.horizontal, 32)
 
             if hasDecoy {
@@ -57,7 +57,7 @@ struct LockedView: View {
                 }
             }
 
-            if !session.watchdog.isAirGapped {
+            if !session.canOperate {
                 Label("Enable Airplane Mode and disable Bluetooth to unlock",
                       systemImage: "airplane")
                     .font(.caption)

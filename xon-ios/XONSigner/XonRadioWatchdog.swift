@@ -18,6 +18,10 @@ final class XonRadioWatchdog: NSObject, ObservableObject {
     @Published private(set) var state: RadioState = .unknown
     @Published private(set) var isLocked = false
 
+    /// Developer bypass: when true the watchdog still reports real radio
+    /// state but never locks the UI. Persisted by XonSession.
+    @Published private(set) var bypassEnabled = false
+
     /// Called when the watchdog decides the device is not air-gapped.
     var onViolation: (() -> Void)?
 
@@ -64,6 +68,12 @@ final class XonRadioWatchdog: NSObject, ObservableObject {
     /// Bluetooth confirmed powered off.
     var bluetoothOff: Bool { btReady && !btPoweredOn }
 
+    /// Toggle the developer bypass and re-evaluate lock state.
+    func setBypass(_ enabled: Bool) {
+        bypassEnabled = enabled
+        recompute()
+    }
+
     private func recompute() {
         let newState: RadioState
         if networkSatisfied {
@@ -78,7 +88,7 @@ final class XonRadioWatchdog: NSObject, ObservableObject {
 
         let wasViolation = isLocked
         state = newState
-        isLocked = !isAirGapped
+        isLocked = !isAirGapped && !bypassEnabled
         if isLocked && !wasViolation {
             onViolation?()
         }

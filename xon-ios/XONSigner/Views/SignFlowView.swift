@@ -56,18 +56,18 @@ struct SignFlowView: View {
                 .frame(maxWidth: .infinity)
                 .padding()
                 .background(
-                    criticalBlocked || !session.watchdog.isAirGapped
+                    criticalBlocked || !session.canOperate
                         ? XonTheme.surfaceRaised
                         : XonTheme.emerald
                 )
                 .foregroundStyle(
-                    criticalBlocked || !session.watchdog.isAirGapped
+                    criticalBlocked || !session.canOperate
                         ? XonTheme.textSecondary
                         : .black
                 )
                 .clipShape(RoundedRectangle(cornerRadius: 12))
         }
-        .disabled(authenticating || criticalBlocked || !session.watchdog.isAirGapped)
+        .disabled(authenticating || criticalBlocked || !session.canOperate)
     }
 
     // MARK: - Signed output + QR
@@ -122,7 +122,7 @@ struct SignFlowView: View {
     // MARK: - Auth + sign
 
     private func authenticateAndSign() {
-        guard session.watchdog.isAirGapped else {
+        guard session.canOperate else {
             session.errorMessage = "Signing is disabled until Airplane Mode is on and Bluetooth is off."
             return
         }

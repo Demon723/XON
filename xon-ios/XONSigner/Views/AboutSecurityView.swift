@@ -7,6 +7,7 @@ import Security
 /// live Secure Enclave / Keychain attestation check.
 struct AboutSecurityView: View {
     @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject var session: XonSession
     @State private var enclaveOK = false
     @State private var enclaveDetail = "Checking…"
     @State private var biometryAvailable = false
@@ -36,6 +37,19 @@ struct AboutSecurityView: View {
                     Text("XON declares no network entitlements and ships zero network usage descriptions. Signing is impossible while any radio is active — enforced by XonRadioWatchdog at runtime.")
                         .font(.callout)
                         .foregroundStyle(XonTheme.textSecondary)
+                }
+
+                Section("Developer") {
+                    Toggle(isOn: $session.allowNonAirGap) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Allow Non-Air-Gapped Use")
+                                .font(.callout.bold())
+                            Text("Disables radio enforcement for testing. NEVER enable on a device holding real funds.")
+                                .font(.caption2)
+                                .foregroundStyle(XonTheme.amber)
+                        }
+                    }
+                    .tint(XonTheme.amber)
                 }
             }
             .scrollContentBackground(.hidden)

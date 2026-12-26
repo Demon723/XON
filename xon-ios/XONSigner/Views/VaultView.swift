@@ -36,11 +36,11 @@ struct VaultView: View {
                             .font(.headline)
                             .frame(maxWidth: .infinity)
                             .padding()
-                            .background(session.watchdog.isAirGapped ? XonTheme.emerald : XonTheme.surfaceRaised)
-                            .foregroundStyle(session.watchdog.isAirGapped ? .black : XonTheme.textSecondary)
+                            .background(session.canOperate ? XonTheme.emerald : XonTheme.surfaceRaised)
+                            .foregroundStyle(session.canOperate ? .black : XonTheme.textSecondary)
                             .clipShape(RoundedRectangle(cornerRadius: 12))
                     }
-                    .disabled(!session.watchdog.isAirGapped)
+                    .disabled(!session.canOperate)
 
                     Button { exportWallets = true } label: {
                         Label("Export Watch-Only Wallet", systemImage: "qrcode")

@@ -51,17 +51,29 @@ struct AirGapBanner: View {
     var body: some View {
         HStack(spacing: 8) {
             Circle()
-                .fill(session.watchdog.isAirGapped ? XonTheme.emerald : XonTheme.crimson)
+                .fill(statusColor)
                 .frame(width: 8, height: 8)
-            Text(session.watchdog.isAirGapped
-                 ? (session.isDecoy ? "DECOY VAULT · AIR-GAPPED" : "AIR-GAPPED")
-                 : "NOT AIR-GAPPED — SIGNING DISABLED")
+            Text(statusText)
                 .font(.caption.monospaced())
-                .foregroundStyle(session.watchdog.isAirGapped ? XonTheme.emerald : XonTheme.crimson)
+                .foregroundStyle(statusColor)
             Spacer()
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
         .background(XonTheme.surface)
+    }
+
+    private var statusColor: Color {
+        if session.watchdog.isAirGapped { return XonTheme.emerald }
+        return session.allowNonAirGap ? XonTheme.amber : XonTheme.crimson
+    }
+
+    private var statusText: String {
+        if session.watchdog.isAirGapped {
+            return session.isDecoy ? "DECOY VAULT · AIR-GAPPED" : "AIR-GAPPED"
+        }
+        return session.allowNonAirGap
+            ? "DEV MODE — RADIOS ACTIVE"
+            : "NOT AIR-GAPPED — SIGNING DISABLED"
     }
 }

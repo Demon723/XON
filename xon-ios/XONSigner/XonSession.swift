@@ -51,10 +51,25 @@ final class XonSession: ObservableObject {
 
     let watchdog = XonRadioWatchdog()
 
+    /// Developer escape hatch: allow signing while radios are active.
+    /// Persisted; OFF by default. When ON the watchdog still reports real
+    /// radio state but does not lock the UI or block signing.
+    @Published var allowNonAirGap: Bool {
+        didSet {
+            UserDefaults.standard.set(allowNonAirGap, forKey: "xon.allowNonAirGap")
+            watchdog.setBypass(allowNonAirGap)
+        }
+    }
+
+    /// True when the app may scan/sign: genuinely air-gapped OR dev bypass.
+    var canOperate: Bool { watchdog.isAirGapped || allowNonAirGap }
+
     init() {
+        allowNonAirGap = UserDefaults.standard.bool(forKey: "xon.allowNonAirGap")
         watchdog.onViolation = { [weak self] in
             Task { @MainActor in self?.lock() }
         }
+        watchdog.setBypass(allowNonAirGap)
     }
 
     func boot() {
