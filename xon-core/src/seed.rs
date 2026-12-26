@@ -86,7 +86,7 @@ pub fn combine_entropy(
         .map_err(|_| SeedError::StretchFailed)?;
     mac.update(&digest);
     mac.update(&[0x00]);
-    out[..32].copy_from_slice(&mac.finalize().into_bytes());
+    out[..32].copy_from_slice(&mac.finalize().into_bytes()[..32]);
     let mut mac = <Hmac<Sha512> as Mac>::new_from_slice(b"xon-seed-stretch-v1")
         .map_err(|_| SeedError::StretchFailed)?;
     mac.update(&digest);

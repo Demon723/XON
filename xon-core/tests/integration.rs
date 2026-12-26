@@ -445,3 +445,17 @@ fn assetflow_identicon_deterministic() {
     assert_eq!(a, b);
     assert_ne!(a, xon_core::assetflow::identicon_seed("0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"));
 }
+
+#[test]
+fn entropy_combine_produces_valid_vault() {
+    // Regression: combine_entropy panicked on a 64->32 byte copy_from_slice,
+    // crashing XonVault.fromEntropy on-device.
+    let os_random = [0xABu8; 32];
+    let stretched = xon_core::seed::combine_entropy(&os_random, &[0x11; 64], "a1b2").unwrap();
+    assert_eq!(stretched.len(), 64);
+    // Deterministic: same inputs -> same seed.
+    let again = xon_core::seed::combine_entropy(&os_random, &[0x11; 64], "a1b2").unwrap();
+    assert_eq!(&stretched[..], &again[..]);
+    // Weak OS entropy is rejected.
+    assert!(xon_core::seed::combine_entropy(&[0u8; 8], &[], "").is_err());
+}
