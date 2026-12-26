@@ -20,12 +20,8 @@ struct EntropyCollectorView: View {
     @State private var diceMode = false
     @State private var diceHex = ""
     @State private var error: String?
-
-    @State private var motionManager = CMMotionManager()
-    @State private var jitterHash = SHA256Hasher()
+    @State private var sampler = MotionEntropySampler()
     @State private var haptic = UINotificationFeedbackGenerator()
-
-    private let collectSeconds: Double = 3.0
 
     var body: some View {
         VStack(spacing: 20) {
@@ -83,7 +79,7 @@ struct EntropyCollectorView: View {
             .disabled(collecting || !canContinue)
         }
         .padding(24)
-        .onDisappear { stopMotion() }
+        .onDisappear { sampler.stop() }
     }
 
     private var canContinue: Bool {
@@ -93,35 +89,26 @@ struct EntropyCollectorView: View {
     // MARK: - Motion collection
 
     private func startCollecting() {
-        guard motionManager.isDeviceMotionAvailable else {
+        guard sampler.isAvailable else {
             error = "Motion sensors unavailable — use Dice Roll Mode."
             return
         }
         error = nil
         collecting = true
         progress = 0
-        jitterHash = SHA256Hasher()
         haptic.prepare()
 
-        motionManager.deviceMotionUpdateInterval = 1.0 / 60.0
-        motionManager.startDeviceMotionUpdates(to: OperationQueue()) { [self] motion, _ in
-            guard let motion else { return }
-            // Mix accelerometer + gyroscope + attitude into the hash.
-            var bytes = Data()
-            withUnsafeBytes(of: motion.userAcceleration) { bytes.append(contentsOf: $0) }
-            withUnsafeBytes(of: motion.rotationRate) { bytes.append(contentsOf: $0) }
-            withUnsafeBytes(of: motion.gravity) { bytes.append(contentsOf: $0) }
+        sampler.onProgress = { [self] fraction in
             Task { @MainActor in
-                jitterHash.update(bytes)
-                // Drive progress by elapsed samples (~60Hz * 3s = 180).
-                progress = min(1.0, Double(jitterHash.sampleCount) / 180.0)
-                if progress >= 1.0 { finishMotion() }
+                progress = fraction
+                if fraction >= 1.0 { finishMotion() }
             }
         }
+        sampler.start()
 
         // Fallback timer in case motion updates stall.
         Task { @MainActor in
-            try? await Task.sleep(nanoseconds: UInt64(collectSeconds * 1e9))
+            try? await Task.sleep(nanoseconds: UInt64(3.0 * 1e9))
             if collecting { finishMotion() }
         }
     }
@@ -129,19 +116,16 @@ struct EntropyCollectorView: View {
     private func finishMotion() {
         guard collecting else { return }
         collecting = false
-        stopMotion()
+        sampler.stop()
         haptic.notificationOccurred(.success)
         let osRandom = secureRandom(16)
-        onComplete(osRandom, jitterHash.finalize(), "")
+        onComplete(osRandom, sampler.noiseDigest(), "")
     }
 
     private func finishWithDice() {
         haptic.notificationOccurred(.success)
+        sampler.stop()
         onComplete(secureRandom(16), Data(), diceHex.trimmingCharacters(in: .whitespaces))
-    }
-
-    private func stopMotion() {
-        motionManager.stopDeviceMotionUpdates()
     }
 
     private func secureRandom(_ n: Int) -> Data {
@@ -151,17 +135,57 @@ struct EntropyCollectorView: View {
     }
 }
 
-/// Incremental SHA-256 hasher used to fold motion samples into noise.
-final class SHA256Hasher {
+/// Nonisolated motion sampler — deliberately NOT a View and NOT
+/// @MainActor-isolated. CMMotionManager delivers updates on a background
+/// OperationQueue; keeping this class isolation-free avoids the
+/// main-actor executor trap that crashed the first implementation.
+final class MotionEntropySampler {
+    private let manager = CMMotionManager()
     private var hasher = SHA256()
-    private(set) var sampleCount = 0
+    private var samples = 0
+    private let queue = OperationQueue()
+    private let lock = NSLock()
 
-    func update(_ data: Data) {
-        hasher.update(data: data)
-        sampleCount += 1
+    /// Fraction 0...1 of the ~180 samples (3s @ 60Hz) collected so far.
+    var onProgress: (@Sendable (Double) -> Void)?
+
+    var isAvailable: Bool { manager.isDeviceMotionAvailable }
+
+    func start() {
+        lock.lock()
+        samples = 0
+        hasher = SHA256()
+        lock.unlock()
+        queue.qualityOfService = .userInitiated
+        manager.deviceMotionUpdateInterval = 1.0 / 60.0
+        manager.startDeviceMotionUpdates(to: queue) { [weak self] motion, _ in
+            guard let self, let motion else { return }
+            var bytes = Data()
+            withUnsafeBytes(of: motion.userAcceleration) { bytes.append(contentsOf: $0) }
+            withUnsafeBytes(of: motion.rotationRate) { bytes.append(contentsOf: $0) }
+            withUnsafeBytes(of: motion.gravity) { bytes.append(contentsOf: $0) }
+            var fraction: Double = 0
+            self.lock.lock()
+            self.hasher.update(data: bytes)
+            self.samples += 1
+            fraction = min(1.0, Double(self.samples) / 180.0)
+            self.lock.unlock()
+            self.onProgress?(fraction)
+        }
     }
 
-    func finalize() -> Data {
-        Data(hasher.finalize())
+    func stop() {
+        manager.stopDeviceMotionUpdates()
+    }
+
+    func noiseDigest() -> Data {
+        lock.lock()
+        defer { lock.unlock() }
+        // Pad short collections so the digest is always well-formed.
+        if samples < 180 {
+            let pad = Data(repeating: 0x5A, count: 180 - samples)
+            hasher.update(data: pad)
+        }
+        return Data(hasher.finalize())
     }
 }

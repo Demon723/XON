@@ -300,6 +300,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = XON;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
 				INFOPLIST_KEY_NSCameraUsageDescription = "XON uses the camera exclusively to scan offline QR codes from watch-only wallets. No image data ever leaves this device.";
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "XON checks whether Bluetooth is enabled to enforce its air-gap guarantee. It never scans for, connects to, or transmits any data over Bluetooth.";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "XON requires Face ID or Touch ID to authorize transaction signing. Biometric data never leaves the Secure Enclave.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -335,6 +336,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = XON;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
 				INFOPLIST_KEY_NSCameraUsageDescription = "XON uses the camera exclusively to scan offline QR codes from watch-only wallets. No image data ever leaves this device.";
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "XON checks whether Bluetooth is enabled to enforce its air-gap guarantee. It never scans for, connects to, or transmits any data over Bluetooth.";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "XON requires Face ID or Touch ID to authorize transaction signing. Biometric data never leaves the Secure Enclave.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
