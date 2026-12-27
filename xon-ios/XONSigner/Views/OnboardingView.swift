@@ -5,7 +5,6 @@ enum OnboardingStep {
     case airgap
     case entropy
     case words
-    case quiz
     case duress
 }
 
@@ -15,8 +14,6 @@ struct OnboardingView: View {
     @EnvironmentObject var session: XonSession
     @State private var step: OnboardingStep = .airgap
     @State private var busy = false
-    @State private var quizIndices: [Int] = []
-    @State private var quizCorrect = 0
     @State private var decoyPin = ""
     @State private var error: String?
 
@@ -31,7 +28,6 @@ struct OnboardingView: View {
                 case .airgap: airgapStep
                 case .entropy: entropyStep
                 case .words: wordsStep
-                case .quiz: quizStep
                 case .duress: duressStep
                 }
                 if let error {
@@ -132,98 +128,13 @@ struct OnboardingView: View {
             }
             .textSelection(.enabled)
 
-            Button("I have written them down — continue") { startQuiz() }
+            Button("I have written them down — continue") { step = .duress }
                 .buttonStyle(.borderedProminent)
                 .tint(XonTheme.emerald)
         }
     }
 
-    // MARK: - Step 3: quiz
-
-    private var quizStep: some View {
-        VStack(spacing: 16) {
-            Text("Verify Your Backup")
-                .font(.title.bold())
-                .foregroundStyle(XonTheme.textPrimary)
-            Text("Select the correct word for each position.")
-                .foregroundStyle(XonTheme.textSecondary)
-            Text("Progress: \(quizCorrect)/\(quizIndices.count)")
-                .font(.caption)
-                .foregroundStyle(XonTheme.emerald)
-
-            ForEach(quizIndices.indices, id: \.self) { qi in
-                let idx = quizIndices[qi]
-                let isSelected = answered.contains(qi)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Word \(idx + 1)")
-                        .font(.caption.monospaced())
-                        .foregroundStyle(XonTheme.textSecondary)
-                    HStack(spacing: 8) {
-                        ForEach(0..<4, id: \.self) { oi in
-                            let candidate = quizOptions(qi: qi, oi: oi)
-                            Button {
-                                answer(qi: qi, word: candidate)
-                            } label: {
-                                Text(candidate)
-                                    .font(.callout.monospaced())
-                                    .frame(maxWidth: .infinity)
-                                    .padding(8)
-                                    .background(isSelected ? XonTheme.emerald : XonTheme.surfaceRaised)
-                                    .clipShape(RoundedRectangle(cornerRadius: 8))
-                                    .foregroundStyle(isSelected ? .black : XonTheme.textPrimary)
-                            }
-                        }
-                    }
-                }
-            }
-            if quizCorrect == quizIndices.count && !quizIndices.isEmpty {
-                Button("Continue") { step = .duress }
-                    .buttonStyle(.borderedProminent).tint(XonTheme.emerald)
-            }
-
-            Button("Skip Quiz (for testing)") { step = .duress }
-                .font(.caption)
-                .foregroundStyle(XonTheme.textSecondary)
-        }
-    }
-
-    /// Correct answer plus three distractors drawn from other positions.
-    private func quizOptions(qi: Int, oi: Int) -> String {
-        let idx = quizIndices[qi]
-        let correct = words.indices.contains(idx) ? words[idx] : ""
-        var distractors = words.enumerated()
-            .filter { $0.offset != idx }
-            .map(\.element)
-            .shuffled()
-            .prefix(3)
-            .map { $0 }
-        while distractors.count < 3 { distractors.append("abandon") }
-        var all = [correct] + distractors
-        all.shuffle()
-        return all[oi]
-    }
-
-    @State private var answered = Set<Int>()
-
-    private func startQuiz() {
-        quizIndices = Array(words.indices.shuffled().prefix(3))
-        quizCorrect = 0
-        answered = []
-        print("[XON] Quiz started with indices: \(quizIndices)")
-        step = .quiz
-    }
-
-    private func answer(qi: Int, word: String) {
-        guard !answered.contains(qi) else { return }
-        answered.insert(qi)
-        let idx = quizIndices[qi]
-        let correct = words[idx]
-        let isCorrect = word == correct
-        if isCorrect { quizCorrect += 1 }
-        print("[XON] Answered qi=\(qi) word=\(word) correct=\(correct) isCorrect=\(isCorrect) score=\(quizCorrect)/\(quizIndices.count)")
-    }
-
-    // MARK: - Step 4: optional duress PIN
+    // MARK: - Step 3: optional duress PIN
 
     private var duressStep: some View {
         VStack(spacing: 16) {
