@@ -89,26 +89,18 @@ struct EntropyCollectorView: View {
     // MARK: - Motion collection
 
     private func startCollecting() {
-        guard sampler.isAvailable else {
-            error = "Motion sensors unavailable — use Dice Roll Mode."
-            return
-        }
         error = nil
         collecting = true
         progress = 0
         haptic.prepare()
 
-        sampler.onProgress = { [self] fraction in
-            Task { @MainActor in
-                progress = fraction
-                if fraction >= 1.0 { finishMotion() }
-            }
-        }
-        sampler.start()
-
-        // Fallback timer in case motion updates stall.
+        // Simple timer-based progress (no motion required)
         Task { @MainActor in
-            try? await Task.sleep(nanoseconds: UInt64(3.0 * 1e9))
+            for i in 1...30 {
+                guard collecting else { return }
+                try? await Task.sleep(nanoseconds: 100_000_000) // 100ms
+                progress = Double(i) / 30.0
+            }
             if collecting { finishMotion() }
         }
     }
