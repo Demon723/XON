@@ -147,9 +147,13 @@ struct OnboardingView: View {
                 .foregroundStyle(XonTheme.textPrimary)
             Text("Select the correct word for each position.")
                 .foregroundStyle(XonTheme.textSecondary)
+            Text("Progress: \(quizCorrect)/\(quizIndices.count)")
+                .font(.caption)
+                .foregroundStyle(XonTheme.emerald)
 
             ForEach(quizIndices.indices, id: \.self) { qi in
                 let idx = quizIndices[qi]
+                let isSelected = answered.contains(qi)
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Word \(idx + 1)")
                         .font(.caption.monospaced())
@@ -164,9 +168,9 @@ struct OnboardingView: View {
                                     .font(.callout.monospaced())
                                     .frame(maxWidth: .infinity)
                                     .padding(8)
-                                    .background(XonTheme.surfaceRaised)
+                                    .background(isSelected ? XonTheme.emerald : XonTheme.surfaceRaised)
                                     .clipShape(RoundedRectangle(cornerRadius: 8))
-                                    .foregroundStyle(XonTheme.textPrimary)
+                                    .foregroundStyle(isSelected ? .black : XonTheme.textPrimary)
                             }
                         }
                     }
@@ -198,9 +202,10 @@ struct OnboardingView: View {
     @State private var answered = Set<Int>()
 
     private func startQuiz() {
-        quizIndices = Array(words.indices.shuffled().prefix(min(3, words.count)))
+        quizIndices = Array(words.indices.shuffled().prefix(3))
         quizCorrect = 0
         answered = []
+        print("[XON] Quiz started with indices: \(quizIndices)")
         step = .quiz
     }
 
@@ -208,7 +213,10 @@ struct OnboardingView: View {
         guard !answered.contains(qi) else { return }
         answered.insert(qi)
         let idx = quizIndices[qi]
-        if word == words[idx] { quizCorrect += 1 }
+        let correct = words[idx]
+        let isCorrect = word == correct
+        if isCorrect { quizCorrect += 1 }
+        print("[XON] Answered qi=\(qi) word=\(word) correct=\(correct) isCorrect=\(isCorrect) score=\(quizCorrect)/\(quizIndices.count)")
     }
 
     // MARK: - Step 4: optional duress PIN
