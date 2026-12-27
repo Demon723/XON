@@ -301,9 +301,11 @@ impl XonVault {
         ephemeral: bool,
     ) -> Result<std::sync::Arc<Self>, XonError> {
         let stretched = seed::combine_entropy(&os_random, &camera_noise, &dice_rolls_hex)?;
+        // Generate BIP-39 mnemonic from the first 16 bytes of stretched seed
+        let mnemonic = crate::bip39::mnemonic_from_entropy(&stretched[..16])?;
         Ok(XonVault::new(XonSeed {
             seed: stretched,
-            mnemonic: String::new(),
+            mnemonic,
             passphrase: String::new(),
             ephemeral,
             is_decoy: false,

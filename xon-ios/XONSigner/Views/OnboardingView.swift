@@ -34,6 +34,14 @@ struct OnboardingView: View {
                 case .quiz: quizStep
                 case .duress: duressStep
                 }
+                if let error {
+                    Text(error)
+                        .foregroundStyle(XonTheme.crimson)
+                        .font(.caption)
+                        .padding()
+                        .background(XonTheme.surfaceRaised)
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                }
             }
             .padding(24)
         }
@@ -63,8 +71,14 @@ struct OnboardingView: View {
     // MARK: - Step 1: entropy
 
     private var entropyStep: some View {
-        EntropyCollectorView { osRandom, motionNoise, diceHex in
-            gatherEntropy(osRandom: osRandom, motionNoise: motionNoise, diceHex: diceHex)
+        VStack(spacing: 20) {
+            EntropyCollectorView { osRandom, motionNoise, diceHex in
+                gatherEntropy(osRandom: osRandom, motionNoise: motionNoise, diceHex: diceHex)
+            }
+            if busy {
+                ProgressView()
+                    .progressViewStyle(CircularProgressViewStyle(tint: XonTheme.emerald))
+            }
         }
     }
 
@@ -87,7 +101,7 @@ struct OnboardingView: View {
                 session.stageVault(vault, mnemonic: mnemonic)
                 step = .words
             } catch {
-                self.error = error.localizedDescription
+                self.error = "Failed to create wallet: \(error.localizedDescription)"
             }
             busy = false
         }
