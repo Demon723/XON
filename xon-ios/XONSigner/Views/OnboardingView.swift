@@ -180,6 +180,10 @@ struct OnboardingView: View {
                 Button("Continue") { step = .duress }
                     .buttonStyle(.borderedProminent).tint(XonTheme.emerald)
             }
+
+            Button("Skip Quiz (for testing)") { step = .duress }
+                .font(.caption)
+                .foregroundStyle(XonTheme.textSecondary)
         }
     }
 
